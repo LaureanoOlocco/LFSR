@@ -21,11 +21,11 @@ module tb_top;
         .o_led       (o_led       )
     );
     
-    // Generación de clock a 100 MHz
-    always #50 clk = ~clk; // 5 ns para 100 MHz             
+    // 100 MHz clock generation
+    always #50 clk = ~clk; // 5 ns for 100 MHz             
     
     initial begin
-        // Inicialización de señales
+        // Signal initialization
         clk           = 0    ;
         i_valid       = 0    ;
         i_btn         = 0    ;

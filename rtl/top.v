@@ -14,7 +14,7 @@ module top (
 
     assign seed = {{4{1'b0}},i_sw} ;
     
-    // Instancia del módulo LFSR_generator
+    // LFSR_generator module instance
     LFSR_generator uut_generator
     (
         .clk         (clk                 ),
@@ -25,7 +25,7 @@ module top (
         .o_LFSR      (LFSR_connect_checker)
     );
 
-    // Instancia del módulo LFSR_Checker
+    // LFSR_Checker module instance
     LFSR_Checker uut_checker
     (
         .clk         (clk                 ),
@@ -35,7 +35,7 @@ module top (
         .o_lock      (o_led               )
     );
 
-    // Si corrupt está en 1, corrompo la secuencia y falla el checker
+    // When i_corrupt is 1, the sequence is corrupted and the checker fails
     assign corrupt_LFSR = i_corrupt ? {LFSR_connect_checker [7:1], ~LFSR_connect_checker[0]} : LFSR_connect_checker;
     
 endmodule

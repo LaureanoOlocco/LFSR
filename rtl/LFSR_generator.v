@@ -1,10 +1,10 @@
 /* 
 
-Un LFSR de n bits puede generar una secuencia de 2^(n-1) estados antes de repetirse
+An n-bit LFSR can generate a sequence of 2^(n-1) states before repeating
 
-Combinaciones para Galois: 2-3/4/5/6/7
+Galois combinations: 2-3/4/5/6/7
 
-Combinaciones para Fibonacci: 1-6-7, 1-5-6
+Fibonacci combinations: 1-6-7, 1-5-6
 
 
 */
@@ -12,10 +12,10 @@ module LFSR_generator
 (
     input  wire clk                      ,
     input  wire i_valid                  ,
-    input  wire i_rst                    ,           // Reset asincrónico para fijar el valor de seed
-    input  wire i_soft_reset             ,           // Reset sincrónico para registrar el valor de i_seed
-    input  wire [7:0] i_seed             ,           // Seed inicial
-    output wire [7:0] o_LFSR                        // Salida del LFSR
+    input  wire i_rst                    ,           // Asynchronous reset to load the fixed seed value
+    input  wire i_soft_reset             ,           // Synchronous reset to register the value of i_seed
+    input  wire [7:0] i_seed             ,           // Initial seed
+    output wire [7:0] o_LFSR                        // LFSR output
     //output wire o_valid
 );
 
@@ -25,18 +25,18 @@ wire feedback = LFSR[7] ^ (LFSR[6:0]==7'b0000000)  ;
 always @(posedge clk or posedge i_rst) 
 begin
     if (i_rst)  begin
-        // Reset asincrónico: Fijar el valor de seed
+        // Asynchronous reset: load the fixed seed value
         LFSR <= 8'b11111111                        ;
     end 
     
     else if (i_soft_reset) begin
-        // Reset sincrónico: Registrar el valor de i_seed
+        // Synchronous reset: register the value of i_seed
         LFSR <= i_seed                             ;
     end 
 
     else if (i_valid) begin
         
-        // Generar nueva secuencia solo si i_valid está activo
+        // Generate a new value only when i_valid is asserted
         LFSR[0] <= feedback             ;
         LFSR[1] <= LFSR[0] ^ feedback   ;
         LFSR[2] <= LFSR[1]              ;

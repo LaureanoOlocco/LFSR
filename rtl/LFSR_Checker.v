@@ -1,18 +1,18 @@
 
 module LFSR_Checker (
-    input  wire clk                                         , // Señal de reloj
-    input  wire i_valid                                     , // Señal de validación del generador LFSR
-    input  wire [7:0] i_LFSR                                , // Valor del LFSR del generador
-    input  wire i_rst                                       , // Reset asincrónico
-    output wire o_lock                                        // Señal de salida para indicar si el checker está bloqueado  
+    input  wire clk                                         , // Clock signal
+    input  wire i_valid                                     , // Valid signal from the LFSR generator
+    input  wire [7:0] i_LFSR                                , // LFSR value from the generator
+    input  wire i_rst                                       , // Asynchronous reset
+    output wire o_lock                                        // Output signal indicating whether the checker is locked  
         
 );
 
-    // Declaración de registros para los contadores
+    // Counter register declarations
 
-    // Inicialización de los registros
-    reg [2:0] valid_counter                                         ;  // Contador para valores válidos (hasta 5)
-    reg [2:0] invalid_counter                                       ;  // Contador para valores inválidos (hasta 3)
+    // Register initialization
+    reg [2:0] valid_counter                                         ;  // Counter for valid values (up to 5)
+    reg [2:0] invalid_counter                                       ;  // Counter for invalid values (up to 3)
     reg [7:0] LFSR                                                  ;
     wire feedback = LFSR[7] ^ (LFSR[6:0]==7'b0000000)               ; //i_LFSR[7]
     //wire feedback = LFSR[7] ^ i_LFSR[7]                             ;
@@ -20,14 +20,14 @@ module LFSR_Checker (
     reg [7:0] bufferLFSR                                            ;
     
 
-    // Lógica secuencial para los contadores y el estado de bloqueo
+    // Sequential logic for the counters and the lock state
     always @(posedge clk or posedge i_rst) begin
 
         if (i_rst) begin
-            // Reset asincrónico: Reinicia todos los contadores y desbloquea
+            // Asynchronous reset: clears all counters and unlocks
             valid_counter   <= 3'b000           ;
             invalid_counter <= 3'b000           ;  
-            aux_lock        <= 1'b0             ; // empieza como unlock
+            aux_lock        <= 1'b0             ; // starts unlocked
             LFSR            <= 8'b00000001      ;
             bufferLFSR      <= 8'd0             ;
         end 
@@ -67,7 +67,7 @@ module LFSR_Checker (
                         valid_counter <= 3'd0                       ;
                     end
                 end
-                // cuando estoy en unlock y genera un dato invalido genero un nuevo dato con el i_LFSR
+                // while unlocked, an invalid value causes the checker to reload its LFSR from i_LFSR
                 else if (bufferLFSR != LFSR) begin //invalid
 
                         invalid_counter <= invalid_counter + 1'd1       ;
